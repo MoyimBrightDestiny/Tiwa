@@ -1,4 +1,10 @@
 <?php
+require_once __DIR__ . '/config.php';
+if ($appEnv === 'production') {
+    http_response_code(404);
+    exit;
+}
+
 // Simple test page
 echo "PHP is working!";
 echo "<br>Current directory: " . __DIR__;

@@ -19,6 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $pdo->prepare('INSERT INTO categories (name, description) VALUES (?, ?)');
             $stmt->execute([$name, $description]);
+            $catId = $pdo->lastInsertId();
+            admin_log('create', 'category', $catId, ['name' => $name]);
             $success = 'Category created successfully.';
             $action = 'list';
         }
@@ -30,12 +32,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $pdo->prepare('UPDATE categories SET name = ?, description = ? WHERE id = ?');
             $stmt->execute([$name, $description, $id]);
+            admin_log('update', 'category', $id, ['name' => $name]);
             $success = 'Category updated successfully.';
             $action = 'list';
         }
     } elseif ($action === 'delete' && $id) {
         $stmt = $pdo->prepare('DELETE FROM categories WHERE id = ?');
         $stmt->execute([$id]);
+        admin_log('delete', 'category', $id, null);
         $success = 'Category deleted successfully.';
         $action = 'list';
     }

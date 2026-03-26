@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/config.php';
+if ($appEnv === 'production') {
+    http_response_code(404);
+    exit;
+}
 
 echo "<h2>Admin Login Fix Tool</h2>";
 
@@ -9,7 +13,7 @@ try {
     
     // Check if admin user exists
     $stmt = $pdo->prepare('SELECT * FROM users WHERE email = ? LIMIT 1');
-    $stmt->execute(['simen@fixitdepot.local']);
+    $stmt->execute(['simen@gmail.com']);
     $admin = $stmt->fetch();
     
     if ($admin) {
@@ -17,12 +21,12 @@ try {
         echo "Role: " . $admin['role'] . "<br>";
         
         // Test password verification
-        $testPassword = 'simen237';
+        $testPassword = 'simen';
         if (password_verify($testPassword, $admin['password_hash'])) {
             echo "✅ Password verification: WORKING<br>";
-            echo "<strong>Login should work with:</strong><br>";
-            echo "Email: simen@fixitdepot.local<br>";
-            echo "Password: simen237<br>";
+        echo "<strong>Login should work with:</strong><br>";
+            echo "Email: simen@gmail.com<br>";
+            echo "Password: simen<br>";
         } else {
             echo "❌ Password verification: FAILED<br>";
             echo "Updating password hash...<br>";
@@ -39,14 +43,14 @@ try {
         echo "❌ Admin user not found. Creating admin user...<br>";
         
         // Create admin user
-        $hash = password_hash('simen237', PASSWORD_DEFAULT);
+        $hash = password_hash('simen', PASSWORD_DEFAULT);
         $stmt = $pdo->prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)');
-        $stmt->execute(['Simen', 'simen@fixitdepot.local', $hash, 'admin']);
+        $stmt->execute(['Simen', 'simen@gmail.com', $hash, 'admin']);
         
         echo "✅ Admin user created successfully!<br>";
         echo "<strong>Login with:</strong><br>";
-        echo "Email: simen@fixitdepot.local<br>";
-        echo "Password: simen237<br>";
+        echo "Email: simen@gmail.com<br>";
+        echo "Password: simen<br>";
     }
     
 } catch (Exception $e) {
@@ -61,8 +65,8 @@ echo "<br><hr>";
 echo "<h3>Quick Test Login Form</h3>";
 echo '<form method="post" action="login.php">';
 echo '<input type="hidden" name="csrf_token" value="test">';
-echo '<input type="email" name="email" value="simen@fixitdepot.local" readonly><br>';
-echo '<input type="password" name="password" value="simen237" readonly><br>';
+echo '<input type="email" name="email" value="simen@gmail.com" readonly><br>';
+echo '<input type="password" name="password" value="simen" readonly><br>';
 echo '<button type="submit">Test Login</button>';
 echo '</form>';
 ?>

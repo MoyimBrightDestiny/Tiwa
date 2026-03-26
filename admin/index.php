@@ -70,7 +70,7 @@ $currentPage = 'dashboard';
       </div>
       <div class="card-product">
         <h3 style="color:#ffd54f;">Revenue</h3>
-        <div style="font-size:1.8rem; font-weight:700; margin:0.5rem 0;">$<?= number_format($totalRevenue, 0); ?></div>
+        <div style="font-size:1.8rem; font-weight:700; margin:0.5rem 0;">€<?= number_format($totalRevenue, 0); ?></div>
         <p style="font-size:0.8rem; color:#9ba2b2;">Total sales revenue</p>
       </div>
     </div>
@@ -92,7 +92,7 @@ $currentPage = 'dashboard';
               <tr>
                 <td>#<?= (int)$order['id'] ?></td>
                 <td><?= date('M j, H:i', strtotime($order['created_at'])) ?></td>
-                <td>$<?= number_format($order['total_amount'], 2) ?></td>
+                <td>€<?= number_format($order['total_amount'], 2) ?></td>
                 <td><span class="badge-status badge-<?= e($order['status']) ?>"><?= e($order['status']) ?></span></td>
               </tr>
             <?php endforeach; ?>

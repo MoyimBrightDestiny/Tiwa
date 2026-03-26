@@ -1,7 +1,9 @@
 <?php
-// Enable error reporting for debugging
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+require_once __DIR__ . '/config.php';
+if ($appEnv === 'production') {
+    http_response_code(404);
+    exit;
+}
 
 echo "<h1>Debug Information</h1>";
 echo "<h2>PHP Information</h2>";

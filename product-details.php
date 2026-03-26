@@ -25,8 +25,8 @@ include __DIR__ . '/partials/header.php';
       <p style="font-size:0.85rem; color:#9ba2b2; margin-bottom:0.8rem;">SKU: <?php echo e($product['sku']); ?></p>
       <?php $hasDiscount = (int)$product['discount_percent'] > 0; $finalPrice = $hasDiscount ? $product['price'] * (1 - $product['discount_percent']/100) : $product['price']; ?>
       <div style="margin-bottom:0.8rem;">
-        <span class="price" style="font-size:1.3rem;">$<?php echo number_format($finalPrice, 2); ?></span>
-        <?php if ($hasDiscount): ?><span class="old-price" style="font-size:0.9rem;">$<?php echo number_format($product['price'], 2); ?></span><?php endif; ?>
+        <span class="price" style="font-size:1.3rem;">€<?php echo number_format($finalPrice, 2); ?></span>
+        <?php if ($hasDiscount): ?><span class="old-price" style="font-size:0.9rem;">€<?php echo number_format($product['price'], 2); ?></span><?php endif; ?>
       </div>
       <div style="color:#9ba2b2; font-size:0.95rem; margin-bottom:1rem;">
         <?php echo nl2br(e($product['description'])); ?>

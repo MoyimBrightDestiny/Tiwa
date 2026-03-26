@@ -31,7 +31,8 @@ include __DIR__ . '/partials/header.php';
           <tr>
             <td>#<?php echo (int)$order['id']; ?></td>
             <td><?php echo date('M j, Y H:i', strtotime($order['created_at'])); ?></td>
-            <td>$<?php echo number_format($order['total_amount'], 2); ?></td>
+            <?php $displayTotal = ($order['grand_total'] ?? 0) > 0 ? $order['grand_total'] : $order['total_amount']; ?>
+            <td>€<?php echo number_format($displayTotal, 2); ?></td>
             <td><span class="badge-status badge-<?php echo e($order['status']); ?>"><?php echo e($order['status']); ?></span></td>
           </tr>
         <?php endforeach; ?>

@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'update_status' && $id)
         if (in_array($status, ['pending', 'processing', 'shipped', 'completed', 'cancelled'])) {
             $stmt = $pdo->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?');
             $stmt->execute([$status, $id]);
+            admin_log('update_status', 'order', $id, ['status' => $status]);
             $success = 'Order status updated successfully.';
             $action = 'list';
         }
@@ -80,6 +81,7 @@ $currentPage = 'orders';
             <th>Customer</th>
             <th>Date</th>
             <th>Total</th>
+            <th>Payment</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -93,7 +95,9 @@ $currentPage = 'orders';
                 <div style="font-size:0.8rem; color:#9ba2b2;"><?= e($o['customer_email']) ?></div>
               </td>
               <td><?= date('M j, Y H:i', strtotime($o['created_at'])) ?></td>
-              <td>$<?= number_format($o['total_amount'], 2) ?></td>
+              <?php $displayTotal = (isset($o['grand_total']) && $o['grand_total'] > 0) ? $o['grand_total'] : $o['total_amount']; ?>
+              <td>€<?= number_format($displayTotal, 2) ?></td>
+              <td><?= e($o['payment_status'] ?? 'pending') ?></td>
               <td><span class="badge-status badge-<?= e($o['status']) ?>"><?= e($o['status']) ?></span></td>
               <td>
                 <a href="?action=view&id=<?= (int)$o['id'] ?>" style="color:#00d1ff; font-size:0.85rem;">View</a>
@@ -126,14 +130,15 @@ $currentPage = 'orders';
                 <tr>
                   <td><?= e($item['product_name']) ?></td>
                   <td><?= (int)$item['quantity'] ?></td>
-                  <td>$<?= number_format($item['unit_price'], 2) ?></td>
-                  <td>$<?= number_format($item['unit_price'] * $item['quantity'], 2) ?></td>
+                  <td>€<?= number_format($item['unit_price'], 2) ?></td>
+                  <td>€<?= number_format($item['unit_price'] * $item['quantity'], 2) ?></td>
                 </tr>
               <?php endforeach; ?>
             </tbody>
           </table>
           <div style="text-align:right; margin-top:0.8rem; font-size:1.1rem; font-weight:600;">
-            Total: $<?= number_format($order['total_amount'], 2) ?>
+            <?php $displayTotal = ($order['grand_total'] ?? 0) > 0 ? $order['grand_total'] : $order['total_amount']; ?>
+            Total: €<?= number_format($displayTotal, 2) ?>
           </div>
         </div>
         
@@ -144,6 +149,15 @@ $currentPage = 'orders';
             <p><strong>Email:</strong> <?= e($order['customer_email']) ?></p>
             <p><strong>Date:</strong> <?= date('M j, Y H:i', strtotime($order['created_at'])) ?></p>
             <p><strong>Status:</strong> <span class="badge-status badge-<?= e($order['status']) ?>"><?= e($order['status']) ?></span></p>
+            <p><strong>Payment Status:</strong> <?= e($order['payment_status'] ?? 'pending') ?></p>
+            <?php if (!empty($order['payment_method'])): ?>
+              <p><strong>Payment Method:</strong> <?= e($order['payment_method']) ?></p>
+            <?php endif; ?>
+            <?php if (!empty($order['payment_reference'])): ?>
+              <p><strong>Payment Ref:</strong> <?= e($order['payment_reference']) ?></p>
+            <?php endif; ?>
+            <?php $shippingCost = $order['shipping_cost'] ?? 0; ?>
+            <p><strong>Shipping Cost:</strong> €<?= number_format($shippingCost, 2) ?></p>
             <p><strong>Shipping Address:</strong><br><?= nl2br(e($order['shipping_address'])) ?></p>
           </div>
           

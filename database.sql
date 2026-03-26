@@ -1,4 +1,21 @@
 
+-- Spare parts database schema for FixIt Depot
+-- Make sure you SELECT / create a database in phpMyAdmin first,
+-- then import this file into that database.
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- Drop existing tables in correct dependency order
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS testimonials;
+DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS contact_messages;
+DROP TABLE IF EXISTS users;
+
 -- Users table (customers + admins)
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -9,7 +26,7 @@ CREATE TABLE IF NOT EXISTS users (
   phone VARCHAR(30),
   address TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Categories
 CREATE TABLE IF NOT EXISTS categories (
@@ -17,12 +34,12 @@ CREATE TABLE IF NOT EXISTS categories (
   name VARCHAR(100) NOT NULL,
   description TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Products
 CREATE TABLE IF NOT EXISTS products (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  category_id INT,
+  category_id INT NULL,
   name VARCHAR(150) NOT NULL,
   sku VARCHAR(100) UNIQUE,
   description TEXT,
@@ -31,21 +48,30 @@ CREATE TABLE IF NOT EXISTS products (
   stock INT DEFAULT 0,
   image_url VARCHAR(255),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NULL,
-  FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  CONSTRAINT fk_products_category
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Orders
 CREATE TABLE IF NOT EXISTS orders (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
   total_amount DECIMAL(10,2) NOT NULL,
+  payment_status ENUM('pending','paid','failed','refunded') DEFAULT 'pending',
+  payment_method VARCHAR(50) DEFAULT NULL,
+  payment_reference VARCHAR(100) DEFAULT NULL,
+  shipping_cost DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  grand_total DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   status ENUM('pending','processing','shipped','completed','cancelled') DEFAULT 'pending',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
   shipping_address TEXT,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+  CONSTRAINT fk_orders_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Order items
 CREATE TABLE IF NOT EXISTS order_items (
@@ -55,9 +81,13 @@ CREATE TABLE IF NOT EXISTS order_items (
   quantity INT NOT NULL,
   unit_price DECIMAL(10,2) NOT NULL,
   discount_percent INT DEFAULT 0,
-  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
-) ENGINE=InnoDB;
+  CONSTRAINT fk_order_items_order
+    FOREIGN KEY (order_id) REFERENCES orders(id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_order_items_product
+    FOREIGN KEY (product_id) REFERENCES products(id)
+    ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Testimonials
 CREATE TABLE IF NOT EXISTS testimonials (
@@ -66,7 +96,7 @@ CREATE TABLE IF NOT EXISTS testimonials (
   content TEXT NOT NULL,
   rating TINYINT DEFAULT 5,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Blog posts
 CREATE TABLE IF NOT EXISTS posts (
@@ -77,7 +107,7 @@ CREATE TABLE IF NOT EXISTS posts (
   content TEXT,
   image_url VARCHAR(255),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Contact messages
 CREATE TABLE IF NOT EXISTS contact_messages (
@@ -87,12 +117,14 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   subject VARCHAR(200),
   message TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- Basic seed data
--- Admin user: simen / simen237
+-- Admin user: simen / simen
 INSERT INTO users (name, email, password_hash, role)
-VALUES ('Simen', 'simen@fixitdepot.local', '$2y$10$K8p1qBuZXhBVq7J1KjnzR.HzYTKd3YrmQjJyZ8VGv5gqx0Sz1YZdK', 'admin')
+VALUES ('Simen', 'simen@gmail.com', '$2y$10$VXzo.3r2qEm370vg0Z5Tte36Dcmtq1ndgluuHrni5aMhX1US5NtGi', 'admin')
 ON DUPLICATE KEY UPDATE email = email;
 
 INSERT INTO categories (name, description) VALUES

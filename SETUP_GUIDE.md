@@ -25,17 +25,19 @@
    - Import: `database.sql`
 
 4. **Update database config**
-   Edit `config.php` with your database details:
-   ```php
-   $db_host = 'localhost';
-   $db_name = 'fixitdepot_db';
-   $db_user = 'root';
-   $db_pass = '';
-   ```
+   For local development you can leave the defaults in `config.php`, or set these environment variables in your server configuration instead of editing PHP files directly:
+   - `DB_HOST` (e.g. `localhost`)
+   - `DB_NAME` (e.g. `fixitdepot_db`)
+   - `DB_USER`
+   - `DB_PASS`
+
+   In production, also set:
+   - `APP_ENV=production`
+   - `APP_DEBUG=0`
 
 ### 3. Admin Access
-- **Email**: simen@fixitdepot.local  
-- **Password**: simen237
+- **Email**: simen@gmail.com  
+- **Password**: simen
 
 ### 4. Testing URLs
 - **Homepage**: http://localhost/fixitdepot/index.php

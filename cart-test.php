@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/config.php';
+if ($appEnv === 'production') {
+    http_response_code(404);
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

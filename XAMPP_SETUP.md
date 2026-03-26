@@ -26,14 +26,16 @@ This guide will help you set up FixIt Depot on XAMPP for local testing and devel
 - Select and import the `database.sql` file from the project root
 
 ### 4. Configure Database Connection
-- Open `config.php` in the project root
-- Verify the database settings:
+- For local XAMPP, the defaults in `config.php` will work:
   ```php
   $DB_HOST = 'localhost';
   $DB_NAME = 'fixit_depot';
   $DB_USER = 'root';
   $DB_PASS = '';  // Leave empty for default XAMPP MySQL
   ```
+- For production, you should set environment variables instead of editing the file directly:
+  - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`
+  - `APP_ENV=production`, `APP_DEBUG=0`
 
 ### 5. Test the Installation
 - Visit http://localhost/spare-parts/ in your browser

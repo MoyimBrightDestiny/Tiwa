@@ -1,8 +1,4 @@
 <?php
-// Enable error reporting for debugging cart issues
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 try {
     require_once __DIR__ . '/config.php';
     
@@ -12,15 +8,17 @@ try {
     if (!empty($cart)) {
         foreach ($cart as $item) {
             // Validate cart item structure
-            if (!isset($item['price']) || !isset($item['quantity'])) {
+            if (!isset($item['price'], $item['quantity'])) {
                 continue; // Skip malformed cart items
             }
             
             $price = (float)$item['price'];
-            if (isset($item['discount_percent']) && (int)$item['discount_percent'] > 0) {
-                $price = $price * (1 - (int)$item['discount_percent']/100);
+            $discountPercent = isset($item['discount_percent']) ? (int)$item['discount_percent'] : 0;
+            if ($discountPercent > 0) {
+                $price = $price * (1 - $discountPercent / 100);
             }
-            $total += $price * (int)$item['quantity'];
+            $qty = max(1, (int)$item['quantity']);
+            $total += $price * $qty;
         }
     }
     
@@ -58,23 +56,28 @@ try {
       <tbody>
         <?php foreach ($cart as $item): ?>
           <?php
-            $price = $item['price'];
-            if ((int)$item['discount_percent'] > 0) {
-                $price = $price * (1 - $item['discount_percent']/100);
+            if (!isset($item['price'], $item['quantity'])) {
+                continue;
             }
-            $subtotal = $price * $item['quantity'];
+            $price = (float)$item['price'];
+            $discountPercent = isset($item['discount_percent']) ? (int)$item['discount_percent'] : 0;
+            if ($discountPercent > 0) {
+                $price = $price * (1 - $discountPercent / 100);
+            }
+            $qty = max(1, (int)$item['quantity']);
+            $subtotal = $price * $qty;
           ?>
           <tr>
-            <td><?php echo e($item['name']); ?></td>
-            <td><?php echo (int)$item['quantity']; ?></td>
-            <td>$<?php echo number_format($price, 2); ?></td>
-            <td>$<?php echo number_format($subtotal, 2); ?></td>
+            <td><?php echo e($item['name'] ?? 'Item'); ?></td>
+            <td><?php echo $qty; ?></td>
+            <td>€<?php echo number_format($price, 2); ?></td>
+            <td>€<?php echo number_format($subtotal, 2); ?></td>
           </tr>
         <?php endforeach; ?>
       </tbody>
     </table>
     <div style="margin-top:1rem; display:flex; justify-content:space-between; align-items:center;">
-      <div style="font-size:1rem;">Total: <strong>$<?php echo number_format($total, 2); ?></strong></div>
+      <div style="font-size:1rem;">Total: <strong>€<?php echo number_format($total, 2); ?></strong></div>
       <a href="checkout.php" class="btn-primary">Proceed to checkout</a>
     </div>
   <?php endif; ?>

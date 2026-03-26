@@ -1,8 +1,4 @@
 <?php
-// Enable error reporting for cart debugging
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 try {
     require_once __DIR__ . '/config.php';
 } catch (Exception $e) {

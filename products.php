@@ -6,13 +6,31 @@ $catStmt = $pdo->query('SELECT * FROM categories ORDER BY name');
 $categories = $catStmt->fetchAll();
 
 $categoryId = isset($_GET['category']) ? (int)$_GET['category'] : 0;
+$search     = isset($_GET['q']) ? trim($_GET['q']) : '';
+
+$conditions = [];
+$params     = [];
 
 if ($categoryId) {
-    $stmt = $pdo->prepare('SELECT p.*, c.name AS category_name FROM products p LEFT JOIN categories c ON p.category_id = c.id WHERE p.category_id = ? ORDER BY p.created_at DESC');
-    $stmt->execute([$categoryId]);
-} else {
-    $stmt = $pdo->query('SELECT p.*, c.name AS category_name FROM products p LEFT JOIN categories c ON p.category_id = c.id ORDER BY p.created_at DESC');
+    $conditions[] = 'p.category_id = ?';
+    $params[]     = $categoryId;
 }
+
+if ($search !== '') {
+    $conditions[] = '(p.name LIKE ? OR p.sku LIKE ?)';
+    $like = '%' . $search . '%';
+    $params[] = $like;
+    $params[] = $like;
+}
+
+$sql = 'SELECT p.*, c.name AS category_name FROM products p LEFT JOIN categories c ON p.category_id = c.id';
+if ($conditions) {
+    $sql .= ' WHERE ' . implode(' AND ', $conditions);
+}
+$sql .= ' ORDER BY p.created_at DESC';
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
 $products = $stmt->fetchAll();
 
 include __DIR__ . '/partials/header.php';
@@ -24,7 +42,11 @@ include __DIR__ . '/partials/header.php';
       <p>Browse our complete catalog of high-quality car spare parts.</p>
     </div>
   </div>
-  <form method="get" style="margin-bottom:1rem; display:flex; gap:0.6rem; align-items:flex-end;">
+  <form method="get" style="margin-bottom:1rem; display:flex; gap:0.6rem; align-items:flex-end; flex-wrap:wrap;">
+    <div class="form-group" style="flex:2; min-width:220px;">
+      <label for="q">Search products</label>
+      <input type="text" id="q" name="q" placeholder="Search by name or SKU" value="<?php echo e($search); ?>">
+    </div>
     <div class="form-group" style="flex:1; max-width:260px;">
       <label for="category">Filter by category</label>
       <select name="category" id="category" onchange="this.form.submit()">
@@ -34,6 +56,7 @@ include __DIR__ . '/partials/header.php';
         <?php endforeach; ?>
       </select>
     </div>
+    <button type="submit" class="btn-outline" style="height:2.4rem; margin-top:1.2rem;">Apply</button>
   </form>
   <div class="grid-products">
     <?php if ($products): ?>
@@ -51,8 +74,8 @@ include __DIR__ . '/partials/header.php';
           <h3 style="font-size:1rem;"><?php echo e($p['name']); ?></h3>
           <div style="font-size:0.8rem; color:#9ba2b2;">SKU: <?php echo e($p['sku']); ?></div>
           <div>
-            <span class="price">$<?php echo number_format($finalPrice, 2); ?></span>
-            <?php if ($hasDiscount): ?><span class="old-price">$<?php echo number_format($p['price'], 2); ?></span><?php endif; ?>
+            <span class="price">€<?php echo number_format($finalPrice, 2); ?></span>
+            <?php if ($hasDiscount): ?><span class="old-price">€<?php echo number_format($p['price'], 2); ?></span><?php endif; ?>
           </div>
           <div style="margin-top:0.6rem; display:flex; justify-content:space-between; align-items:center;">
             <a href="product-details.php?id=<?php echo (int)$p['id']; ?>" style="font-size:0.8rem; color:#9ba2b2;">View details</a>

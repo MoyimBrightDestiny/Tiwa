@@ -59,7 +59,7 @@ include __DIR__ . '/partials/header.php';
         </div>
         <div class="hero-metric">
           <span>Customer satisfaction</span>
-          <strong>4.9/5.0 ⭐</strong>
+          <strong>4.9/5.0 </strong>
         </div>
         <div class="hero-metric">
           <span>Average delivery</span>
@@ -132,7 +132,7 @@ include __DIR__ . '/partials/header.php';
         <div class="category-info">
           <h3><?= $category['name'] ?></h3>
           <p><?= $category['parts'] ?> parts available</p>
-          <a href="products.php?category=<?= urlencode($category['name']) ?>" class="btn-outline">Browse →</a>
+          <a href="products.php?q=<?= urlencode($category['name']) ?>" class="btn-outline">Browse →</a>
         </div>
       </div>
       <?php endforeach; ?>
@@ -231,8 +231,8 @@ include __DIR__ . '/partials/header.php';
         <h3 style="font-size:1rem;"><?php echo e($p['name']); ?></h3>
         <div style="font-size:0.8rem; color:#9ba2b2;">SKU: <?php echo e($p['sku']); ?></div>
         <div>
-          <span class="price">$<?php echo number_format($finalPrice, 2); ?></span>
-          <?php if ($hasDiscount): ?><span class="old-price">$<?php echo number_format($p['price'], 2); ?></span><?php endif; ?>
+          <span class="price">€<?php echo number_format($finalPrice, 2); ?></span>
+          <?php if ($hasDiscount): ?><span class="old-price">€<?php echo number_format($p['price'], 2); ?></span><?php endif; ?>
         </div>
         <div style="margin-top:0.6rem; display:flex; justify-content:space-between; align-items:center;">
           <a href="product-details.php?id=<?php echo (int)$p['id']; ?>" style="font-size:0.8rem; color:#9ba2b2;">View details</a>
@@ -389,7 +389,7 @@ include __DIR__ . '/partials/header.php';
     <div class="blog-grid scroll-reveal">
       <article class="blog-card">
         <div class="blog-image">
-          <img src="https://images.pexels.com/photos/3807390/pexels-photo-3807390.jpeg" alt="Winter car maintenance">
+          <img src="https://images.pexels.com/photos/6594663/pexels-photo-6594663.jpeg" alt="Mechanic inspecting car parts in workshop">
           <span class="blog-category">Maintenance</span>
         </div>
         <div class="blog-content">
@@ -403,7 +403,7 @@ include __DIR__ . '/partials/header.php';
       </article>
       <article class="blog-card">
         <div class="blog-image">
-          <img src="https://images.pexels.com/photos/1796328/pexels-photo-1796328.jpeg" alt="Engine diagnostics">
+          <img src="https://images.pexels.com/photos/5838922/pexels-photo-5838922.jpeg" alt="Close-up of engine components and tools">
           <span class="blog-category">DIY Guide</span>
         </div>
         <div class="blog-content">
@@ -417,7 +417,7 @@ include __DIR__ . '/partials/header.php';
       </article>
       <article class="blog-card">
         <div class="blog-image">
-          <img src="https://images.pexels.com/photos/3807386/pexels-photo-3807386.jpeg" alt="Brake system">
+          <img src="https://images.pexels.com/photos/100656/pexels-photo-100656.jpeg" alt="Brake discs and pads on workbench">
           <span class="blog-category">Safety</span>
         </div>
         <div class="blog-content">
@@ -444,7 +444,7 @@ include __DIR__ . '/partials/header.php';
         <a href="register.php" class="btn-outline btn-large">Create Account</a>
       </div>
       <div class="cta-features">
-        <span>✓ Free shipping over $75</span>
+        <span>✓ Free shipping over €75</span>
         <span>✓ 24-month warranty</span>
         <span>✓ Expert support</span>
       </div>

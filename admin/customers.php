@@ -65,7 +65,7 @@ $currentPage = 'customers';
             </td>
             <td><?= date('M j, Y', strtotime($customer['created_at'])) ?></td>
             <td><?= (int)$customer['order_count'] ?></td>
-            <td>$<?= number_format($customer['total_spent'] ?: 0, 2) ?></td>
+            <td>€<?= number_format($customer['total_spent'] ?: 0, 2) ?></td>
             <td><?= $customer['last_order_date'] ? date('M j, Y', strtotime($customer['last_order_date'])) : 'Never' ?></td>
           </tr>
         <?php endforeach; ?>

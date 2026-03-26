@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/config.php';
+if ($appEnv === 'production') {
+    http_response_code(404);
+    exit;
+}
 
 echo "<h2>Login Test Tool</h2>";
 
@@ -42,13 +46,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             } else {
                 echo "❌ Password verification: FAILED<br>";
-                echo "The password 'simen237' does not match the stored hash<br>";
+                echo "The password 'simen' does not match the stored hash<br>";
                 
                 // Show hash for debugging
                 echo "<small>Stored hash: " . substr($user['password_hash'], 0, 50) . "...</small><br>";
                 
                 // Try creating a new hash
-                $newHash = password_hash('simen237', PASSWORD_DEFAULT);
+                $newHash = password_hash('simen', PASSWORD_DEFAULT);
                 echo "<br><strong>Fix:</strong> Run the fix-admin-login.php to update password hash<br>";
             }
         } else {
@@ -67,10 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <form method="post">
     <h3>Test Admin Login (No CSRF)</h3>
     <label>Email:</label><br>
-    <input type="email" name="email" value="simen@fixitdepot.local" style="width:300px;padding:5px;"><br><br>
+    <input type="email" name="email" value="simen@gmail.com" style="width:300px;padding:5px;"><br><br>
     
     <label>Password:</label><br>
-    <input type="password" name="password" value="simen237" style="width:300px;padding:5px;"><br><br>
+    <input type="password" name="password" value="simen" style="width:300px;padding:5px;"><br><br>
     
     <button type="submit" style="background:#007bff;color:white;padding:10px 20px;border:none;border-radius:5px;">Test Login</button>
 </form>

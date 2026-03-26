@@ -29,6 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $stmt = $pdo->prepare('INSERT INTO products (category_id, name, sku, description, price, discount_percent, stock, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
                 $stmt->execute([$categoryId, $name, $sku, $description, $price, $discount, $stock, $imageUrl]);
+                $newId = $pdo->lastInsertId();
+                admin_log('create', 'product', $newId, ['name' => $name, 'sku' => $sku]);
                 $success = 'Product created successfully.';
                 $action = 'list';
             } catch (PDOException $e) {
@@ -51,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $stmt = $pdo->prepare('UPDATE products SET category_id = ?, name = ?, sku = ?, description = ?, price = ?, discount_percent = ?, stock = ?, image_url = ?, updated_at = NOW() WHERE id = ?');
                 $stmt->execute([$categoryId, $name, $sku, $description, $price, $discount, $stock, $imageUrl, $id]);
+                admin_log('update', 'product', $id, ['name' => $name, 'sku' => $sku]);
                 $success = 'Product updated successfully.';
                 $action = 'list';
             } catch (PDOException $e) {
@@ -60,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'delete' && $id) {
         $stmt = $pdo->prepare('DELETE FROM products WHERE id = ?');
         $stmt->execute([$id]);
+        admin_log('delete', 'product', $id, null);
         $success = 'Product deleted successfully.';
         $action = 'list';
     }
@@ -142,7 +146,7 @@ $currentPage = 'products';
               </td>
               <td><?= e($p['category_name'] ?? 'No category') ?></td>
               <td>
-                $<?= number_format($p['price'], 2) ?>
+                €<?= number_format($p['price'], 2) ?>
                 <?php if ((int)$p['discount_percent'] > 0): ?>
                   <div style="font-size:0.8rem; color:#ff6b00;">-<?= (int)$p['discount_percent'] ?>%</div>
                 <?php endif; ?>
